@@ -1,0 +1,29 @@
+const mongoose = require('mongoose');
+const {Schema} = mongoose;
+
+const UserSchema = new Schema({
+    nickName: {
+        type: String,
+        required: [true, 'El nickName es obligatorio'],
+        unique: true,   
+        trim: true,      
+        lowercase: true, 
+        index: true      
+    },
+
+    nombre: { 
+        type: String,
+        required: [true, 'El nombre es obligatorio'],
+        trim: true
+    },
+    
+    apellido: {
+        type: String,
+        required: [true, 'El apellido es obligatorio'],
+        trim: true
+    },
+}, {
+    timestamps: true 
+});
+
+module.exports = mongoose.model('User', UserSchema);
