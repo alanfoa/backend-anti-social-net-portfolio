@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const {Schema} = mongoose;
 
-const UserSchema = new Schema({
+const userSchema = new Schema({
     nickName: {
         type: String,
         required: [true, 'El nickName es obligatorio'],
@@ -26,14 +26,28 @@ const UserSchema = new Schema({
     timestamps: true,
     
     toJSON: {
+        strict: true, //Lo agrego por ser mas declarativo
         virtuals: true,
-        transform: (doc, ret) => {
-            ret.id = ret._id; 
+        transform: (_, ret) => {
+            ret.userId = ret._id; 
             delete ret._id;
             delete ret.__v;
         }
     }
-    // ------------------------------------
 });
 
-module.exports = mongoose.model('User', UserSchema);
+userSchema.virtual('posts', {
+    ref: 'Post',
+    localField: '_id',
+    foreignField: 'usuario'
+})
+
+userSchema.virtual('comentarios', {
+    ref: 'Comentario',
+    localField: '_id',
+    foreignField: 'usuario'
+})
+
+const User = mongoose.model('User', userSchema);
+
+module.exports = { User };

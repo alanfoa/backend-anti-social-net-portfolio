@@ -1,9 +1,28 @@
 const mongoose = require('mongoose')
 
 const comentarioSchema = new mongoose.Schema({
-    fechaComentario: { type: Date, required: true },
-    contenido: { type: String, required: true},
-    visibilidad: { type: Boolean, required: true, defaultValue: true}
+    fechaComentario: { 
+        type: Date,
+        default: Date.now,  //Quite el defaul para que la fecha sea automatica.
+    },
+    contenido: { 
+        type: String,
+        required: true
+    },
+    visibilidad: { 
+        type: Boolean, required: true, defaultValue: true
+    },
+    post: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Post',
+        required: true
+    },
+    usuario: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    }
+    
 }, {
     strict: true,
     toJSON: {
@@ -16,11 +35,7 @@ const comentarioSchema = new mongoose.Schema({
     }
 })
 
-comentarioSchema.virtual('posts', {
-    ref: 'Post',
-    localField: '_id',
-    foreignField: 'comentario'
-})
+//El campo virtual iba en el modelo que contine N comentarios. 
 
 const Comentario = mongoose.model('Comentario', comentarioSchema)
 

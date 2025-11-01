@@ -1,7 +1,11 @@
 const mongoose = require('mongoose');
 
 const tagSchema = new mongoose.Schema({
-  nombre: { type: String, required: true }
+  nombre: { 
+    type: String, 
+    trim: true,
+    required: true 
+  }
 }, {
   toJSON: {
     transform: (_, ret) => {
@@ -13,7 +17,10 @@ const tagSchema = new mongoose.Schema({
 });
 
 const postImagenesSchema = new mongoose.Schema({
-  url: { type: String, required: true }
+  url: { 
+    type: String, 
+    required: true 
+  }
 }, {
   toJSON: {
     transform: (_, ret) => {
@@ -25,14 +32,23 @@ const postImagenesSchema = new mongoose.Schema({
 });
 
 const postSchema = new mongoose.Schema({
-  fechaPublicacion: { type: Date, default: Date.now },
-  descripcion: { type: String },
+  fechaPublicacion: { 
+    type: Date, 
+    default: Date.now 
+  },
+  descripcion: { 
+    type: String 
+  },
+  usuario: { 
+    type: mongoose.Schema.Types.ObjectId, 
+    ref: 'User',
+    required: true
+  },
   tag: [tagSchema],             //Por incrustacion.
-  imagen: [postImagenesSchema], //Por incrustacion.
-  // comentrio: relacionado
-  // usuario: relacionado, virtual ? 
+  imagen: [postImagenesSchema] //Por incrustacion.
 }, {
   toJSON: {
+    strict: true, //Lo agrego por ser mas declarativo
     virtuals: true, 
     transform: (_, ret) => {
       ret.postId = ret._id
@@ -42,6 +58,11 @@ const postSchema = new mongoose.Schema({
   }
 });
 
+postSchema.virtual('comentarios', {
+  ref: 'Comentario',
+  localField: '_id',
+  foreignField: ''
+})
 const Post = mongoose.model('Post', postSchema);
 
 module.exports = { Post };
