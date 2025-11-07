@@ -3,7 +3,6 @@ const mongoose = require('mongoose');
 const postImagenesSchema = new mongoose.Schema({
   url: { 
     type: String, 
-    required: true 
   }
 }, {
   toJSON: {
@@ -31,7 +30,6 @@ const postSchema = new mongoose.Schema({
   tag: [{
     type: mongoose.Schema.Types.ObjectId, 
     ref: 'Tag',
-    required: true
   }],             
   imagen: [postImagenesSchema] //Por incrustacion.
 }, {

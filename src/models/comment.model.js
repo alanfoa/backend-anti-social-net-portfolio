@@ -10,7 +10,7 @@ const comentarioSchema = new mongoose.Schema({
         required: true
     },
     visibilidad: { 
-        type: Boolean, required: true, defaultValue: true
+        type: Boolean, defaultValue: true
     },
     post: {
         type: mongoose.Schema.Types.ObjectId,

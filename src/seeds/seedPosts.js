@@ -1,25 +1,53 @@
-const mongoose = require('mongoose'); 
+const mongoose = require('mongoose');
 const { conexionMongoDB } = require('../db/mongoose');
+const { URI } = require('../config');
+
 const { Post } = require('../models/post.model');
 const { User } = require('../models/user.model');
 
-
-async function run() {
+async function runPosts() {
   try {
-    console.log('Iniciando seed...')
+    console.log('Iniciando seed posteos');
     await conexionMongoDB(URI);
-    await Post.deleteMany({});
-    
+
+    Post.deleteMany({});
+
+    const usuarios = await User.find();
     //Crear usuarios
     const posts = [
       {
-        descripcion: "Primera publicacion de Juan",
-        usuario: 
+        descripcion: "Primera publicacion de Vilma",
+        usuario: usuarios[0]._id,
+        Tag: [],
+        imagen: [
+          {url: 'imagen1'}
+        ]
       },
-      
+      {
+        descripcion: "Primera publicacion de Pedro",
+        usuario: usuarios[1]._id,
+        Tag: [],
+        imagen: [
+          {url: 'imagen2'}
+        ]
+      },
+      {
+        descripcion: "Primera publicacion de Pablo",
+        usuario: usuarios[2]._id,
+        Tag: [],
+        imagen: [
+          {url: 'imagen3'}
+        ]
+      }
     ]
-
-  } catch (error) {
-    
+    await Post.insertMany(posts);
+    console.log('Seed posts completada con exito')
+  } catch (err) {
+    console.error("Error al correr la semilla post", err);
+  } finally {
+    await mongoose.connection.close();
+    console.log("conexion cerrada");
   }
 }
+
+module.exports = { runPosts }

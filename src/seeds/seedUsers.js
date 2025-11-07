@@ -1,24 +1,29 @@
-require('dotenv').config();
-const mongoose = require('mongoose'); 
+const mongoose = require('mongoose');
 const { conexionMongoDB } = require('../db/mongoose');
+const { URI } = require('../config');
+
 const { User } = require('../models/user.model');
 
-const URI = `mongodb://${USER}:${PASS}@localhost:27017/${DB}?authSource=admin`;
-
-async function run() {
+async function runUsers() {
   try {
-    console.log('Iniciando seed...')
+    console.log('Iniciando seed usuarios');
     await conexionMongoDB(URI);
-    await User.deleteMany({});
-    
-    //Crear usuarios
-    const usuarios = await User.insertMany([
-      {nickName: 'SuperJuan', nombre: 'Juan', apellido: 'Perez'},
-      {nickName: 'SuperPedro', nombre: 'Pedro', apellido: 'Picapiedra'},
-      {nickName: 'SuperPablo', nombre: 'Pablo', apellido: 'Algo'}
-    ])
 
-  } catch (error) {
-    console.log("Error al crear la semilla usuario", error);
+    await User.deleteMany({});
+
+    //Crear usuarios
+    await User.insertMany([
+      { nickName: 'SuperVilma', nombre: 'Vilma', apellido: 'Picapiedra' },
+      { nickName: 'SuperPedro', nombre: 'Pedro', apellido: 'Picapiedra' },
+      { nickName: 'SuperPablo', nombre: 'Pablo', apellido: 'Marmol' }
+    ])
+    console.log('Seed usuarios completada con exito')
+  } catch (err) {
+    console.error("Error al correr la semilla usuario", err);
+  } finally {
+    await mongoose.connection.close();
+    console.log("conexion cerrada")
   }
 }
+
+module.exports = { runUsers }
