@@ -8,11 +8,13 @@ const { URI } = require('./config');
 
 //Importacion de rutas
 const userRoutes = require('./routes/user.routes');
+const postRoutes = require('./routes/post.routes');
 
 const app = express();
 app.use(express.json());
 
 app.use('/users', userRoutes);
+app.use('/post', postRoutes);
 
 const USER = process.env.USER || 'admin';
 const PASS = process.env.PASS || '123';
