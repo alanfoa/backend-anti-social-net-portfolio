@@ -35,7 +35,7 @@ const modificarTag = async (req, res) => {
 const crearTag = async (req, res) => {
     try {
         const newTag = await new Tag(req.body);
-        const guardado = await newUsuario.save();
+        const guardado = await newTag.save();
         res.status(201).json(guardado);
     } catch (error) {
         console.log(error);
