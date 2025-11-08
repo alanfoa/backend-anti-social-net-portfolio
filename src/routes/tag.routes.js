@@ -1,0 +1,12 @@
+const { Router } = require('express');
+const router = Router();
+
+const tagController = require('../controllers/tag.controller');
+
+router.get('/', tagController.obtenerTags);
+router.get('/:id', tagController.obtenerTag);
+router.post('/', tagController.crearTag);
+router.put('/:id', tagController.modificarTag);
+router.delete('/:id', tagController.eliminarTag);
+
+module.exports = router ;
