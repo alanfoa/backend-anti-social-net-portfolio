@@ -3,22 +3,26 @@ const { conexionMongoDB } = require('../db/mongoose');
 const { URI } = require('../config');
 
 const { Post } = require('../models/post.model');
-const { User } = require('../models/user.model');
+const { User } = require('../models/user.model'); 
+const { Tag } = require('../models/Tag.model'); 
 
 async function runPosts() {
   try {
-    console.log('Iniciando seed posteos');
+    console.log('Iniciando seed posteos...');
     await conexionMongoDB(URI);
 
-    Post.deleteMany({});
+    await Post.deleteMany({});
 
     const usuarios = await User.find();
+    const tags = await Tag.find();
     //Crear usuarios
     const posts = [
       {
         descripcion: "Primera publicacion de Vilma",
         usuario: usuarios[0]._id,
-        Tag: [],
+        Tag: [
+          {nombre: tags[0]._id}
+        ],
         imagen: [
           {url: 'imagen1'}
         ]
@@ -26,7 +30,9 @@ async function runPosts() {
       {
         descripcion: "Primera publicacion de Pedro",
         usuario: usuarios[1]._id,
-        Tag: [],
+        Tag: [
+          {nombre: tags[1]._id}
+        ],
         imagen: [
           {url: 'imagen2'}
         ]
@@ -34,7 +40,9 @@ async function runPosts() {
       {
         descripcion: "Primera publicacion de Pablo",
         usuario: usuarios[2]._id,
-        Tag: [],
+        Tag: [
+          {nombre: tags[2]._id}
+        ],
         imagen: [
           {url: 'imagen3'}
         ]

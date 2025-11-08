@@ -6,7 +6,7 @@ const { User } = require('../models/user.model');
 
 async function runUsers() {
   try {
-    console.log('Iniciando seed usuarios');
+    console.log('Iniciando seed usuarios...');
     await conexionMongoDB(URI);
 
     await User.deleteMany({});

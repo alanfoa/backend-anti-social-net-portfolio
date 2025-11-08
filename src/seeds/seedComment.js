@@ -8,7 +8,7 @@ const { Post } = require('../models/post.model');
 
 async function runComments() {
     try {
-        console.log('Iniciando seed comentarios');
+        console.log('Iniciando seed comentarios...');
         await conexionMongoDB(URI);
 
         await Comentario.deleteMany({});
