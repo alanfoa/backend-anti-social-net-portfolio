@@ -6,28 +6,28 @@ const obtenerPosts = async (req, res) => {
         res.status(200).json(posts);
     } catch (error) {
         console.log(error)
-        res.status(500).json({ mensaje: "Servidor: Error al obtener los usuarios" });
+        res.status(500).json({ mensaje: "Servidor: Error al obtener los posteos" });
     }
 }
 
 const obtenerPost = async (req, res) => {
     try {
         const { id } = req.params;
-        const user = await Post.findById(id);
-        res.status(200).json(user);
+        const post = await Post.findById(id);
+        res.status(200).json(post);
     } catch (error) {
         console.log(error)
-        res.status(500).json({ mensaje: "Servidor: Error al obtener los usuarios" });
+        res.status(500).json({ mensaje: "Servidor: Error al obtener el posteo" });
     }
 }
 
 const modificarPost = async (req, res) => {
     try {
         const { id } = req.params;
-        const user = await Post.findByIdAndUpdate(id, req.body);
-        res.status(200).json(user);
+        const post = await Post.findByIdAndUpdate(id, req.body);
+        res.status(200).json(post);
     } catch (error) {
-        res.status(500).json({ mensaje: "Servidor: Error al modificar el usuario" });
+        res.status(500).json({ mensaje: "Servidor: Error al modificar el post" });
     }
 }
 
@@ -38,7 +38,7 @@ const crearPost = async (req, res) => {
         res.status(201).json(guardado);
     } catch (error) {
         console.log(error);
-        res.status(500).json("Servidor: Error al crear usuario");
+        res.status(500).json("Servidor: Error al crear post");
     }
 }
 
@@ -49,7 +49,7 @@ const eliminarPost = async (req, res) => {
         res.status(200).json({mensaje: 'Post eliminado con exito'});
     } catch (error) {
         console.log(error);
-        res.status(500).json("Servidor: Error al eliminar usuario");
+        res.status(500).json("Servidor: Error al eliminar post");
     }
 }
 
