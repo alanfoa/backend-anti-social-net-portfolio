@@ -28,7 +28,7 @@ const comentarioSchema = new mongoose.Schema({
     toJSON: {
         virtuals: true,
         transform: (_, ret) => {
-            ret.id = ret._id
+            ret.commentId = ret._id
             delete ret._id
             delete ret.__v
         }
