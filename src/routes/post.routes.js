@@ -4,7 +4,8 @@ const router = Router();
 const postController = require('../controllers/post.controller');
 
 //middleWares
-const { validPost, validatePostSchemas} = require('../middlewares/post.middleware');
+// 🔑 CORRECCIÓN: Se agrega validUsuario a la desestructuración
+const { validPost, validatePostSchemas, validUsuario } = require('../middlewares/post.middleware');
 const { validId } = require('../middlewares/validId.middleware');
 const { postSchema } = require('../schemas/post.schema');
 
@@ -16,5 +17,6 @@ router.put('/:id', validId, validPost, validatePostSchemas(postSchema), postCont
 router.delete('/:id', validId, validPost, postController.eliminarPost);
 
 router.get('/:id/tags', validId, validPost, postController.obtenerTagsDePost);
+router.get('/usuario/:usuarioId', validId, validUsuario, postController.obtenerPostsPorUsuario);
 
 module.exports = router ;

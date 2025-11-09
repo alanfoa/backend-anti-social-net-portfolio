@@ -61,17 +61,31 @@ const obtenerTagsDePost = async (req, res) => {
     try {
         const { id } = req.params;
         const post = await Post.findById(id).populate('tag', 'nombre');
-
-        if (!post) {
-            return res.status(404).json({ mensaje: 'Post no encontrado' });
-        }
-
         res.status(200).json(post.tag);
     } catch (error) {
         console.log(error);
         res.status(500).json({ mensaje: 'Servidor: Error al obtener los tags del post' });
     }
 };
+
+const obtenerPostsPorUsuario = async (req, res) => {
+    try {
+        const { usuarioId } = req.params;
+
+        
+        const posts = await Post.find({ usuario: usuarioId })
+                                .populate('usuario', 'nickName') 
+                                .populate('tag', 'nombre');   
+        if (posts.length === 0) {
+            return res.status(200).json([]); 
+        }
+
+        res.status(200).json(posts);
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ mensaje: "Servidor: Error al obtener los posts del usuario" });
+    }
+}
 
 
 
@@ -82,5 +96,5 @@ module.exports = {
     crearPost,
     eliminarPost,
     obtenerTagsDePost,
-
+    obtenerPostsPorUsuario,
 }
