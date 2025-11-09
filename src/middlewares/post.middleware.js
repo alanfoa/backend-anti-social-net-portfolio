@@ -1,4 +1,5 @@
 const { Post } = require('../models/post.model');
+const { User } = require('../models/user.model');
 
 const validPost = async (req, res, next) => {
     try{ 
@@ -18,13 +19,29 @@ const validatePostSchemas = (schema) => {
             const messages = error.details.map(e => e.message);
             return res.status(400).json({ errors: messages });
         }
-        // Replace body with validated & sanitized value
         req.body = value;
         next();
     }
 }
 
+const validUsuario = async (req, res, next) => {
+    try {
+        const { usuarioId } = req.params; 
+        
+        const usuario = await User.findById(usuarioId);
+        
+        if (!usuario) {
+            return res.status(404).json({ message: `Usuario ${usuarioId} no encontrado` });
+        }
+
+        next();
+    } catch (err) {
+        return res.status(500).json({ message: "Servidor: Error al validar el usuario" })
+    }
+}
+
 module.exports = { 
     validPost,
-    validatePostSchemas
+    validatePostSchemas,
+    validUsuario
 };
