@@ -57,10 +57,30 @@ const eliminarPost = async (req, res) => {
     }
 }
 
+const obtenerTagsDePost = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const post = await Post.findById(id).populate('tag', 'nombre');
+
+    if (!post) {
+      return res.status(404).json({ mensaje: 'Post no encontrado' });
+    }
+
+    res.status(200).json(post.tag);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ mensaje: 'Servidor: Error al obtener los tags del post' });
+  }
+};
+
+
+
 module.exports = {
     obtenerPosts,
     obtenerPost,
     modificarPost,
     crearPost,
-    eliminarPost
+    eliminarPost,
+    obtenerTagsDePost,
+    
 }

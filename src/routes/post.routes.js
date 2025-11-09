@@ -14,4 +14,6 @@ router.post('/', postController.crearPost);
 router.put('/:id', validId, validPost, postController.modificarPost);
 router.delete('/:id', validId, validPost, postController.eliminarPost);
 
+router.get('/:id/tags', validId, validPost, postController.obtenerTagsDePost);
+
 module.exports = router ;
