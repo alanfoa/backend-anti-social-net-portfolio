@@ -1,4 +1,4 @@
-const { Tag } = require('../models/Tag.model');
+const { Tag } = require('../models/tag.model');
 
 const obtenerTags = async (req, res) => {
     try {

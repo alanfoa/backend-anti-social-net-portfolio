@@ -11,4 +11,20 @@ const validPost = async (req, res, next) => {
     }
 }
 
-module.exports = { validPost };
+const validateNewPost = (schema) => {
+    return (req, res, next) => {
+        const { error, value } = schema.validate(req.body, { abortEarly: false, allowUnknown: false, stripUnknown: true });
+        if (error) {
+            const messages = error.details.map(e => e.message);
+            return res.status(400).json({ errors: messages });
+        }
+        // Replace body with validated & sanitized value
+        req.body = value;
+        next();
+    }
+}
+
+module.exports = { 
+    validPost,
+    validateNewPost
+};

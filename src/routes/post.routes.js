@@ -4,13 +4,14 @@ const router = Router();
 const postController = require('../controllers/post.controller');
 
 //middleWares
-const { validPost } = require('../middlewares/post.middleware');
+const { validPost, validateNewPost} = require('../middlewares/post.middleware');
 const { validId } = require('../middlewares/validId.middleware');
+const { newPostSchema } = require('../schemas/post.schema');
 
 //rutas CRUD
 router.get('/', postController.obtenerPosts);
 router.get('/:id', validId, validPost, postController.obtenerPost);
-router.post('/', postController.crearPost);
+router.post('/', validateNewPost(newPostSchema), postController.crearPost);
 router.put('/:id', validId, validPost, postController.modificarPost);
 router.delete('/:id', validId, validPost, postController.eliminarPost);
 
