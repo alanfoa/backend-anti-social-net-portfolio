@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const { conexionMongoDB } = require('../db/mongoose');
 const { URI } = require('../config');
 
-const { Tag } = require('../models/Tag.model');
+const { Tag } = require('../models/tag.model');
 
 async function runTags() {
     try {

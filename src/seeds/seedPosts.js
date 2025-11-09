@@ -4,7 +4,7 @@ const { URI } = require('../config');
 
 const { Post } = require('../models/post.model');
 const { User } = require('../models/user.model'); 
-const { Tag } = require('../models/Tag.model'); 
+const { Tag } = require('../models/tag.model'); 
 
 async function runPosts() {
   try {
@@ -20,8 +20,9 @@ async function runPosts() {
       {
         descripcion: "Primera publicacion de Vilma",
         usuario: usuarios[0]._id,
-        Tag: [
-          {nombre: tags[0]._id}
+        tag: [
+          tags[0]._id,
+          tags[2]._id
         ],
         imagen: [
           {url: 'imagen1'}
@@ -30,8 +31,8 @@ async function runPosts() {
       {
         descripcion: "Primera publicacion de Pedro",
         usuario: usuarios[1]._id,
-        Tag: [
-          {nombre: tags[1]._id}
+        tag: [
+          tags[1]._id
         ],
         imagen: [
           {url: 'imagen2'}
@@ -40,14 +41,15 @@ async function runPosts() {
       {
         descripcion: "Primera publicacion de Pablo",
         usuario: usuarios[2]._id,
-        Tag: [
-          {nombre: tags[2]._id}
+        tag: [
+          tags[2]._id
         ],
         imagen: [
           {url: 'imagen3'}
         ]
       }
     ]
+    console.log(typeof posts[0].tag, posts[0].tag);
     await Post.insertMany(posts);
     console.log('Seed posts completada con exito')
   } catch (err) {
