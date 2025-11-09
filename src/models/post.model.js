@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 
 const postImagenesSchema = new mongoose.Schema({
   url: { 
-    type: String, 
+    type: String,
+    required: true 
   }
 }, {
   toJSON: {
@@ -20,7 +21,8 @@ const postSchema = new mongoose.Schema({
     default: Date.now 
   },
   descripcion: { 
-    type: String 
+    type: String, 
+    required: true
   },
   usuario: { 
     type: mongoose.Schema.Types.ObjectId, 

@@ -1,12 +1,17 @@
 const { Router } = require('express');
 const router = Router();
-
+//Controller
 const postController = require('../controllers/post.controller');
 
+//middleWares
+const { validPost } = require('../middlewares/post.middleware');
+const { validId } = require('../middlewares/validId.middleware');
+
+//rutas CRUD
 router.get('/', postController.obtenerPosts);
-router.get('/:id', postController.obtenerPost);
+router.get('/:id', validId, validPost, postController.obtenerPost);
 router.post('/', postController.crearPost);
-router.put('/:id', postController.modificarPost);
-router.delete('/:id', postController.eliminarPost);
+router.put('/:id', validId, validPost, postController.modificarPost);
+router.delete('/:id', validId, validPost, postController.eliminarPost);
 
 module.exports = router ;
