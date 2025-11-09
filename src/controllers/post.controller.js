@@ -3,8 +3,8 @@ const { Post } = require('../models/post.model');
 const obtenerPosts = async (req, res) => {
     try {
         const posts = await Post.find()
-            .populate('usuario', 'nickName') 
-            .populate('tag', 'nombre');     
+            .populate('usuario', 'nickName')
+            .populate('tag', 'nombre');
         res.status(200).json(posts);
     } catch (error) {
         console.log(error)
@@ -17,7 +17,7 @@ const obtenerPost = async (req, res) => {
         const { id } = req.params;
         const post = await Post.findById(id)
             .populate('usuario', 'nickName')
-            .populate('tag', 'nombre');    
+            .populate('tag', 'nombre');
         res.status(200).json(post);
     } catch (error) {
         console.log(error)
@@ -50,7 +50,7 @@ const eliminarPost = async (req, res) => {
     try {
         const { id } = req.params;
         await Post.findByIdAndDelete(id);
-        res.status(200).json({mensaje: 'Post eliminado con exito'});
+        res.status(200).json({ mensaje: 'Post eliminado con exito' });
     } catch (error) {
         console.log(error);
         res.status(500).json("Servidor: Error al eliminar post");
@@ -58,19 +58,19 @@ const eliminarPost = async (req, res) => {
 }
 
 const obtenerTagsDePost = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const post = await Post.findById(id).populate('tag', 'nombre');
+    try {
+        const { id } = req.params;
+        const post = await Post.findById(id).populate('tag', 'nombre');
 
-    if (!post) {
-      return res.status(404).json({ mensaje: 'Post no encontrado' });
+        if (!post) {
+            return res.status(404).json({ mensaje: 'Post no encontrado' });
+        }
+
+        res.status(200).json(post.tag);
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ mensaje: 'Servidor: Error al obtener los tags del post' });
     }
-
-    res.status(200).json(post.tag);
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ mensaje: 'Servidor: Error al obtener los tags del post' });
-  }
 };
 
 
@@ -82,5 +82,5 @@ module.exports = {
     crearPost,
     eliminarPost,
     obtenerTagsDePost,
-    
+
 }

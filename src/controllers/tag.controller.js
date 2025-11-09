@@ -2,7 +2,7 @@ const { Tag } = require('../models/tag.model');
 
 const obtenerTags = async (req, res) => {
     try {
-        const tags = await Tag.find();
+        const tags = await Tag.find().populate('posts', 'descripcion');
         res.status(200).json(tags);
     } catch (error) {
         console.log(error);
@@ -12,7 +12,9 @@ const obtenerTags = async (req, res) => {
 
 const obtenerTag = async (req, res) => {
     try {
-        res.status(200).json(req.tag);
+        const { id } = req.params
+        const tag = await Tag.findById(id).populate('posts', 'descripcion')
+        res.status(200).json(tag);
     } catch (error) {
         console.log(error);
         res.status(500).json({ mensaje: "Error al obtener el tag" });

@@ -8,7 +8,9 @@ const obtenerComentarios = async (req, res) => {
 
         const comments = await Comentario.find({
             fechaComentario: { $gte: fechaLimite }
-        }).populate('usuario', 'nickName');
+        })
+        .populate('usuario', 'nickName')
+        .populate('post', 'descripcion');
 
         res.status(200).json(comments);
     } catch (error) {
@@ -20,7 +22,9 @@ const obtenerComentarios = async (req, res) => {
 const obtenerComentario = async (req, res) => {
     try {
         const { id } = req.params;
-        const comment = await Comentario.findById(id).populate('usuario', 'nickName');
+        const comment = await Comentario.findById(id)
+        .populate('usuario', 'nickName')
+        .populate('post', 'descripcion');
 
         res.status(200).json(comment);
     } catch (error) {
