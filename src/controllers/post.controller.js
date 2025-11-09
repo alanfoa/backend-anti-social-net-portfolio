@@ -2,7 +2,9 @@ const { Post } = require('../models/post.model');
 
 const obtenerPosts = async (req, res) => {
     try {
-        const posts = await Post.find();
+        const posts = await Post.find()
+            .populate('usuario', 'nickName') // Ya que estamos, mostramos el nick del autor
+            .populate('tag', 'nombre');      // <--- ESTO ES LO QUE PIDES
         res.status(200).json(posts);
     } catch (error) {
         console.log(error)
@@ -13,7 +15,9 @@ const obtenerPosts = async (req, res) => {
 const obtenerPost = async (req, res) => {
     try {
         const { id } = req.params;
-        const post = await Post.findById(id);
+        const post = await Post.findById(id)
+            .populate('usuario', 'nickName')
+            .populate('tag', 'nombre');      // <--- ESTO TAMBIÉN
         res.status(200).json(post);
     } catch (error) {
         console.log(error)
