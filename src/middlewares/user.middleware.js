@@ -1,3 +1,4 @@
+const { User } = require('../models/user.model');
 const Joi = require('joi')
 
 const crearUsuarioSchema = Joi.object({
@@ -14,4 +15,18 @@ const validarCrearUsuario = (req, res, next) => {
   next();
 }
 
-module.exports = { validarCrearUsuario }
+const validUser = async (req, res, next) => {
+    try{ 
+        const { id } = req.params; 
+        const user = await User.findById(id);
+        if(!user) return res.status(400).json({message: `usuario ${id} no encontrado`});
+        next()
+    }catch(err){
+        return res.status(500).json({message: "Servidor: Error al validar el usuario"})
+    }
+}
+
+module.exports = { 
+    validarCrearUsuario,
+    validUser 
+}
