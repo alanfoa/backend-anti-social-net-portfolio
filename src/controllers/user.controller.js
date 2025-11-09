@@ -1,4 +1,6 @@
 const { User } = require('../models/user.model');
+const { Post } = require('../models/post.model');
+const { Comentario } = require('../models/comment.model');
 
 const obtenerUsuarios = async(req, res) => {
   try {
@@ -34,7 +36,7 @@ const modificarUsuario = async (req, res) => {
 
 const crearUsuario = async(req, res) => {
   try {
-    const newUsuario = await new User(req.body);
+    const newUsuario = new User(req.body);
     const guardado = await newUsuario.save();
     res.status(201).json(guardado);
   } catch (error) {
@@ -54,10 +56,74 @@ const eliminarUsuario = async (req, res) => {
     }
 }
 
+const crearPostDeUsuario = async(req, res) => {
+  try {
+    const {descripcion, tag, imagen} = req.body;
+    const post = {
+      descripcion,
+      usuario: req.params.userId,
+      tag,
+      imagen
+    }
+    const newPost = new Post(post);
+    const guardado = await newPost.save();
+    res.status(201).json(guardado);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json("Servidor: Error al crear post de usuario");
+  }
+}
+
+const modificarPostDeUsuario = async(req, res) => {
+  try {
+    const modPost = new Post(req.body);
+    const guardado = await modPost.save();
+    res.status(201).json(guardado);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json("Servidor: Error al modificar post de usuario");
+  }
+}
+
+const crearComentarioPropioEnPost = async(req, res) => { 
+  try {
+    const postId = req.params.postId;
+    const post = await Post.findById(postId)
+    const { contenido } = req.body
+    const newComment = {
+      contenido,
+      post: post._id,
+      usuario: req.params.userId
+    }
+    const comment = new Comentario(newComment);
+    const guaradado = await comment.save()
+    res.status(201).json(guaradado)
+  } catch (error) {
+    console.log(error);
+    res.status(500).json("Servidor: Error al crear un comentario de usuario")
+  }
+}
+
+const eliminarComentarioDeUsuario = async(req, res) => { 
+  try {
+    const {userId, postId} = req.params;
+    await Comentario.deleteOne({usuario: userId, post: postId});
+    res.status(200).json({mensaje: "Comentario de usuario eliminado con exito"})
+  } catch (error) {
+    console.log(error);
+    res.status(500).json("Servidor: Error al eliminar un comentario de usuario")
+  }
+}
+
+
 module.exports = {
   obtenerUsuarios, 
   obtenerUsuario,
   modificarUsuario,
   eliminarUsuario,
-  crearUsuario
+  crearUsuario,
+  crearPostDeUsuario,
+  modificarPostDeUsuario,
+  crearComentarioPropioEnPost,
+  eliminarComentarioDeUsuario
 }
