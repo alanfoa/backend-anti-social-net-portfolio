@@ -25,7 +25,7 @@ async function runPosts() {
           tags[2]._id
         ],
         imagen: [
-          {url: 'imagen1'}
+          {url: 'https://cdn.pixabay.com/photo/2025/11/05/20/57/monastery-9939590_1280.jpg'}
         ]
       },
       {
@@ -35,7 +35,7 @@ async function runPosts() {
           tags[1]._id
         ],
         imagen: [
-          {url: 'imagen2'}
+          {url: 'https://cdn.pixabay.com/photo/2025/11/05/20/57/monastery-9939590_1280.jpg'}
         ]
       },
       {
@@ -45,7 +45,7 @@ async function runPosts() {
           tags[2]._id
         ],
         imagen: [
-          {url: 'imagen3'}
+          {url: 'https://cdn.pixabay.com/photo/2025/11/05/20/57/monastery-9939590_1280.jpg'}
         ]
       }
     ]

@@ -6,7 +6,7 @@ const objectId = () => Joi.string().length(24).hex().messages({
     'string.hex': 'El id debe ser un string hexadecimal'
 });
 
-const newPostSchema = Joi.object({
+const postSchema = Joi.object({
     descripcion: Joi.string().trim().min(5).max(200).required().messages({
         'any.required': 'El texto es obligatorio',
         'string.max': 'El máximo es de {#limit} caracteres',
@@ -31,4 +31,6 @@ const newPostSchema = Joi.object({
     })
 }).options({ abortEarly: false, allowUnknown: false });
 
-module.exports = { newPostSchema };
+
+
+module.exports = { postSchema };
