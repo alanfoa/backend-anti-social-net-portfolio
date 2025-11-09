@@ -6,99 +6,62 @@ const obtenerTags = async (req, res) => {
         res.status(200).json(tags);
     } catch (error) {
         console.log(error);
-        res.status(500).json({ mensaje: "Servidor: Error al obtener los tags" });
+        res.status(500).json({ mensaje: "Error al obtener los tags" });
     }
-}
+};
 
 const obtenerTag = async (req, res) => {
     try {
-        const { id } = req.params;
-        const tag = await Tag.findById(id);
-        
-        if (!tag) {
-             return res.status(404).json({ mensaje: "Tag no encontrado" });
-        }
-        res.status(200).json(tag);
+        res.status(200).json(req.tag);
     } catch (error) {
         console.log(error);
-        res.status(500).json({ mensaje: "Servidor: Error al obtener el tag" });
+        res.status(500).json({ mensaje: "Error al obtener el tag" });
     }
-}
-
+};
 
 const crearTag = async (req, res) => {
     try {
-        const nombreNormalizado = req.body.nombre ? req.body.nombre.trim().toLowerCase() : null;
-        
-        if (!nombreNormalizado) {
-            return res.status(400).json({ mensaje: "El nombre del tag es obligatorio" });
-        }
-
-        const tagExistente = await Tag.findOne({ nombre: nombreNormalizado });
-        if (tagExistente) {
-            return res.status(400).json({ mensaje: "Ya existe un tag con ese nombre", tag: tagExistente });
-        }
-
-        const newTag = new Tag({ ...req.body, nombre: nombreNormalizado });
-        const guardado = await newTag.save();
+        const tag = new Tag(req.body);
+        const guardado = await tag.save();
         res.status(201).json(guardado);
     } catch (error) {
         console.log(error);
-        if (error.code === 11000) {
-             return res.status(400).json({ mensaje: "Ya existe un tag con ese nombre" });
-        }
-        res.status(500).json({ mensaje: "Servidor: Error al crear tag" });
+        res.status(500).json({ mensaje: "Error al crear tag" });
     }
-}
-
+};
 
 const modificarTag = async (req, res) => {
     try {
         const { id } = req.params;
-        const tag = await Tag.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
-        
-        if (!tag) {
-             return res.status(404).json({ mensaje: "Tag no encontrado" });
-        }
-        res.status(200).json(tag);
+        const actualizado = await Tag.findByIdAndUpdate(id, req.body, { new: true });
+        res.status(200).json(actualizado);
     } catch (error) {
         console.log(error);
-        res.status(500).json({ mensaje: "Servidor: Error al modificar el tag" });
+        res.status(500).json({ mensaje: "Error al modificar tag" });
     }
-}
-
+};
 
 const eliminarTag = async (req, res) => {
     try {
         const { id } = req.params;
-        const tagEliminado = await Tag.findByIdAndDelete(id);
-        
-        if (!tagEliminado) {
-             return res.status(404).json({ mensaje: "Tag no encontrado" });
-        }
-        res.status(200).json({ mensaje: 'Tag eliminado con exito' });
+        await Tag.findByIdAndDelete(id);
+        res.status(200).json({ mensaje: "Tag eliminado correctamente" });
     } catch (error) {
         console.log(error);
-        res.status(500).json({ mensaje: "Servidor: Error al eliminar tag" });
+        res.status(500).json({ mensaje: "Error al eliminar tag" });
     }
-}
+};
 
 const obtenerPostsPorTag = async (req, res) => {
     try {
         const { id } = req.params;
-        const tagConPosts = await Tag.findById(id).populate('posts');
-
-        if (!tagConPosts) {
-             return res.status(404).json({ mensaje: "Tag no encontrado" });
-        }
-        
-        
-        res.status(200).json(tagConPosts.posts);
+        const tag = await Tag.findById(id).populate('posts');
+        res.status(200).json(tag.posts);
     } catch (error) {
         console.log(error);
-        res.status(500).json({ mensaje: "Servidor: Error al obtener los posts del tag" });
+        res.status(500).json({ mensaje: "Error al obtener posts del tag" });
     }
-}
+};
 
 module.exports = {
     obtenerTags,
@@ -106,5 +69,5 @@ module.exports = {
     crearTag,
     modificarTag,
     eliminarTag,
-    obtenerPostsPorTag 
+    obtenerPostsPorTag
 };
