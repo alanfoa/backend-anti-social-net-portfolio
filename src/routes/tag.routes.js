@@ -9,4 +9,6 @@ router.post('/', tagController.crearTag);
 router.put('/:id', tagController.modificarTag);
 router.delete('/:id', tagController.eliminarTag);
 
-module.exports = router ;
+router.get('/:id/posts', tagController.obtenerPostsPorTag);
+
+module.exports = router;

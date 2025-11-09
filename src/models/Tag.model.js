@@ -8,6 +8,7 @@ const tagSchema = new mongoose.Schema({
   },
 }, {
   toJSON: {
+    virtuals: true,
     transform: (_, ret) => {
       ret.tagId = ret._id
       delete ret._id
