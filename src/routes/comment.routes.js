@@ -2,11 +2,16 @@ const { Router } = require('express');
 const router = Router();
 
 const commentController = require('../controllers/comment.controller');
+const { commentSchema } = require('../schemas/comment.schema'); 
+
+const { validId } = require('../middlewares/validId.middleware'); 
+const { validComment } = require('../middlewares/coment.middleware'); // Tu archivo se llama 'coment.middleware.js'
+const { validatePostSchemas } = require('../middlewares/post.middleware'); 
 
 router.get('/', commentController.obtenerComentarios);
-router.get('/:id', commentController.obtenerComentario);
-router.post('/', commentController.crearComentario);
-router.put('/:id', commentController.modificarComentario);
-router.delete('/:id', commentController.eliminarComentario);
+router.get('/:id', validId, validComment, commentController.obtenerComentario);
+router.post('/', validatePostSchemas(commentSchema), commentController.crearComentario);
+router.put('/:id', validId, validComment, validatePostSchemas(commentSchema), commentController.modificarComentario);
+router.delete('/:id', validId, validComment, commentController.eliminarComentario);
 
 module.exports = router ;
