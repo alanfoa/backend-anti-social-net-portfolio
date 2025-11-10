@@ -41,7 +41,7 @@ const crearUsuario = async(req, res) => {
     res.status(201).json(guardado);
   } catch (error) {
     console.log(error);
-    res.status(500).json("Servidor: Error al crear usuario");
+    res.status(500).json("Servidor: Error al crear usuario", error);
   }
 }
 

@@ -5,7 +5,7 @@ const userSchema = new Schema({
     nickName: {
         type: String,
         required: [true, 'El nickName es obligatorio'],
-        unique: true,   
+        unique: [true, 'Ese nickName ya esta usado'],
         trim: true,      
         lowercase: true, 
         index: true      
