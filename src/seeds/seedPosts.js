@@ -49,7 +49,6 @@ async function runPosts() {
         ]
       }
     ]
-    console.log(typeof posts[0].tag, posts[0].tag);
     await Post.insertMany(posts);
     console.log('Seed posts completada con exito')
   } catch (err) {

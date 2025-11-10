@@ -18,13 +18,7 @@ const userSchema = Joi.object({
     apellido: Joi.string().trim(false).required().messages({
         'any.required': 'El apellido es obligatorio'
     }),
-
-    posts: Joi.array().items(objectId()).optional().messages({
-        'array.base': 'Posts debe ser un array de IDs'
-    }),
-    comments: Joi.array().items(objectId()).optional().messages({
-        'array.base': 'Comments debe ser un array de IDs'
-    })
+    
 }).options({ abortEarly: false, allowUnknown: false });
 
 module.exports = { userSchema };

@@ -1,7 +1,7 @@
 console.log("UnaHur - Anti-Social net");
 
 //Importacion de dependencias
-const express = require('express'); 
+const express = require('express');
 const { conexionMongoDB } = require('./db/mongoose');
 require('dotenv').config();
 const { URI } = require('./config');
@@ -33,19 +33,19 @@ app.listen(PORT, async () => {
     // await connectRedis();
     // console.log('Redis conectado');
     console.log('Servidor corriendo en el puerto ' + PORT);
-    console.log('La documentacion se puede visualizar en localhost:' + PORT );
+    console.log('La documentacion se puede visualizar en localhost:' + PORT + '/api-docs');
 })
 
 
 swaggerDocument.servers = [
-  {
-    url: `http://localhost:${PORT}`,
-    description: `Servidor de desarrollo (corriendo en el puerto ${PORT})`
-  }
+    {
+        url: `http://localhost:${PORT}`,
+        description: `Servidor de desarrollo (corriendo en el puerto ${PORT})`
+    }
 ];
 
 app.use(
-  '/api-docs',
-  swaggerUi.serve,
-  swaggerUi.setup(swaggerDocument)
+    '/api-docs',
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerDocument)
 );
