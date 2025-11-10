@@ -140,7 +140,3 @@ Ejecutá las peticiones en orden (1 a 15):
 
 ✅ Si todos los resultados son correctos, el CRUD funciona correctamente.
 
-## ⚙️ Ejecución Automática (Opcional)
-
-- Clic derecho en la colección → **Run Collection**
-- Postman ejecutará todo en orden y mostrará el informe
