@@ -40,8 +40,10 @@ const crearUsuario = async(req, res) => {
     const guardado = await newUsuario.save();
     res.status(201).json(guardado);
   } catch (error) {
-    console.log(error);
-    res.status(500).json("Servidor: Error al crear usuario", error);
+    if (error.code === 11000) {
+            return res.status(500).json({ mensaje: "El nickname ya esta usado" });
+        }
+    res.status(500).json("Servidor: Error al crear usuario");
   }
 }
 
