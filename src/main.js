@@ -5,6 +5,9 @@ const express = require('express');
 const { conexionMongoDB } = require('./db/mongoose');
 require('dotenv').config();
 const { URI } = require('./config');
+const swaggerUi = require('swagger-ui-express');
+const YAML = require('yamljs');
+const swaggerDocument = YAML.load('./docs/swagger.yaml');
 
 //Importacion de rutas
 const userRoutes = require('./routes/user.routes');
@@ -30,4 +33,19 @@ app.listen(PORT, async () => {
     // await connectRedis();
     // console.log('Redis conectado');
     console.log('Servidor corriendo en el puerto ' + PORT);
+    console.log('La documentacion se puede visualizar en localhost:' + PORT );
 })
+
+
+swaggerDocument.servers = [
+  {
+    url: `http://localhost:${PORT}`,
+    description: `Servidor de desarrollo (corriendo en el puerto ${PORT})`
+  }
+];
+
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument)
+);

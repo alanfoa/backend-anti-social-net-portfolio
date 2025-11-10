@@ -1,0 +1,909 @@
+openapi: 3.0.0
+info:
+  title: Anti-Social Net API
+  description: API para la red social "Anti-Social Net", gestionando usuarios, posteos, comentarios y tags.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3001
+    description: Servidor de desarrollo local
+
+tags:
+  - name: Users
+    description: Operaciones sobre Usuarios
+  - name: Posts
+    description: Operaciones sobre Posteos
+  - name: Comments
+    description: Operaciones sobre Comentarios
+  - name: Tags
+    description: Operaciones sobre Tags
+
+paths:
+  /users:
+    get:
+      tags:
+        - Users
+      summary: Obtener todos los usuarios
+      operationId: obtenerUsuarios
+      responses:
+        '200':
+          description: Lista de usuarios obtenida con éxito.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '500':
+          description: Error del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+        - Users
+      summary: Crear un nuevo usuario
+      operationId: crearUsuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '201':
+          description: Usuario creado con éxito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Error de validación (basado en user.middleware.js).
+        '500':
+          description: Error del servidor.
+
+  /users/{id}:
+    get:
+      tags:
+        - Users
+      summary: Obtener un usuario por ID
+      operationId: obtenerUsuario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del usuario a obtener.
+      responses:
+        '200':
+          description: Usuario obtenido con éxito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Usuario no encontrado (del middleware validUser).
+        '500':
+          description: Error del servidor.
+    put:
+      tags:
+        - Users
+      summary: Modificar un usuario por ID
+      operationId: modificarUsuario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del usuario a modificar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '200':
+          description: Usuario modificado con éxito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '500':
+          description: Error del servidor.
+    delete:
+      tags:
+        - Users
+      summary: Eliminar un usuario por ID
+      operationId: eliminarUsuario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del usuario a eliminar.
+      responses:
+        '200':
+          description: Usuario eliminado con éxito.
+        '500':
+          description: Error del servidor.
+
+  /users/{userId}:
+    post:
+      tags:
+        - Users
+      summary: Crear un post para un usuario específico
+      operationId: crearPostDeUsuario
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del usuario que crea el post.
+      requestBody:
+        description: Datos del post a crear. El ID de usuario se toma de la URL.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPostInput'
+      responses:
+        '201':
+          description: Post creado con éxito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '500':
+          description: Error del servidor.
+
+  /users/{userId}/{postId}:
+    put:
+      tags:
+        - Users
+      summary: Modificar un post de un usuario (Endpoint Lógico)
+      description: 'Advertencia: La lógica del controlador (modificarPostDeUsuario) parece crear un *nuevo* post con el req.body en lugar de modificar el existente. Se documenta como PUT según la ruta.'
+      operationId: modificarPostDeUsuario
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del usuario.
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del post (aparentemente no usado por el controlador).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+      responses:
+        '201':
+          description: Post (aparentemente) "modificado" (creado).
+        '500':
+          description: Error del servidor.
+    post:
+      tags:
+        - Users
+      summary: Crear un comentario propio en un post
+      operationId: crearComentarioPropioEnPost
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del usuario que comenta.
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del post donde se comenta.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                contenido:
+                  type: string
+                  example: "Este es un comentario."
+      responses:
+        '201':
+          description: Comentario creado con éxito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comentario'
+        '500':
+          description: Error del servidor.
+    delete:
+      tags:
+        - Users
+      summary: Eliminar un comentario de un usuario en un post
+      operationId: eliminarComentarioDeUsuario
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del usuario propietario del comentario.
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del post donde está el comentario.
+      responses:
+        '200':
+          description: Comentario eliminado con éxito.
+        '500':
+          description: Error del servidor.
+
+  /posts:
+    get:
+      tags:
+        - Posts
+      summary: Obtener todos los posteos
+      operationId: obtenerPosts
+      responses:
+        '200':
+          description: Lista de posteos (populados).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        '500':
+          description: Error del servidor.
+    post:
+      tags:
+        - Posts
+      summary: Crear un nuevo posteo
+      operationId: crearPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+      responses:
+        '201':
+          description: Posteo creado con éxito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          description: Error de validación (basado en post.schema.js).
+        '500':
+          description: Error del servidor.
+
+  /posts/{id}:
+    get:
+      tags:
+        - Posts
+      summary: Obtener un posteo por ID
+      operationId: obtenerPost
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del posteo.
+      responses:
+        '200':
+          description: Posteo obtenido (populado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          description: Post no encontrado o ID inválido.
+        '500':
+          description: Error del servidor.
+    put:
+      tags:
+        - Posts
+      summary: Modificar un posteo por ID
+      operationId: modificarPost
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del posteo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+      responses:
+        '200':
+          description: Posteo modificado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          description: Error de validación o ID inválido.
+        '500':
+          description: Error del servidor.
+    delete:
+      tags:
+        - Posts
+      summary: Eliminar un posteo por ID
+      operationId: eliminarPost
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del posteo.
+      responses:
+        '200':
+          description: Posteo eliminado con éxito.
+        '400':
+          description: ID inválido o post no encontrado.
+        '500':
+          description: Error del servidor.
+
+  /posts/{id}/tags:
+    get:
+      tags:
+        - Posts
+      summary: Obtener los tags de un posteo específico
+      operationId: obtenerTagsDePost
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del posteo.
+      responses:
+        '200':
+          description: Lista de tags del posteo.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tag'
+        '400':
+          description: ID inválido o post no encontrado.
+        '500':
+          description: Error del servidor.
+
+  /posts/usuario/{usuarioId}:
+    get:
+      tags:
+        - Posts
+      summary: Obtener todos los posteos de un usuario específico
+      operationId: obtenerPostsPorUsuario
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del usuario.
+      responses:
+        '200':
+          description: Lista de posteos del usuario (populados).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        '404':
+          description: Usuario no encontrado.
+        '500':
+          description: Error del servidor.
+
+  /comments:
+    get:
+      tags:
+        - Comments
+      summary: Obtener todos los comentarios (recientes)
+      description: Obtiene comentarios de los últimos N meses (definido en .env).
+      operationId: obtenerComentarios
+      responses:
+        '200':
+          description: Lista de comentarios (populados).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comentario'
+        '500':
+          description: Error del servidor.
+    post:
+      tags:
+        - Comments
+      summary: Crear un nuevo comentario
+      operationId: crearComentario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComentarioInput'
+      responses:
+        '201':
+          description: Comentario creado con éxito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comentario'
+        '400':
+          description: Error de validación (basado en coment.middleware.js).
+        '500':
+          description: Error del servidor.
+
+  /comments/{id}:
+    get:
+      tags:
+        - Comments
+      summary: Obtener un comentario por ID
+      operationId: obtenerComentario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del comentario.
+      responses:
+        '200':
+          description: Comentario obtenido (populado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comentario'
+        '500':
+          description: Error del servidor.
+    put:
+      tags:
+        - Comments
+      summary: Modificar un comentario por ID
+      operationId: modificarComentario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del comentario.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComentarioInput'
+      responses:
+        '200':
+          description: Comentario modificado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comentario'
+        '500':
+          description: Error del servidor.
+    delete:
+      tags:
+        - Comments
+      summary: Eliminar un comentario por ID
+      operationId: eliminarComentario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del comentario.
+      responses:
+        '200':
+          description: Comentario eliminado con éxito.
+        '500':
+          description: Error del servidor.
+
+  /tags:
+    get:
+      tags:
+        - Tags
+      summary: Obtener todos los tags
+      operationId: obtenerTags
+      responses:
+        '200':
+          description: Lista de tags (con posts populados).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tag'
+        '500':
+          description: Error del servidor.
+    post:
+      tags:
+        - Tags
+      summary: Crear un nuevo tag
+      operationId: crearTag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagInput'
+      responses:
+        '201':
+          description: Tag creado con éxito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          description: Error de validación (basado en tag.middleware.js).
+        '500':
+          description: Error del servidor.
+
+  /tags/{id}:
+    get:
+      tags:
+        - Tags
+      summary: Obtener un tag por ID
+      operationId: obtenerTag
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del tag.
+      responses:
+        '200':
+          description: Tag obtenido (con posts populados).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '500':
+          description: Error del servidor.
+    put:
+      tags:
+        - Tags
+      summary: Modificar un tag por ID
+      operationId: modificarTag
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del tag.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagInput'
+      responses:
+        '200':
+          description: Tag modificado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '500':
+          description: Error del servidor.
+    delete:
+      tags:
+        - Tags
+      summary: Eliminar un tag por ID
+      operationId: eliminarTag
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del tag.
+      responses:
+        '200':
+          description: Tag eliminado con éxito.
+        '500':
+          description: Error del servidor.
+
+  /tags/{id}/posts:
+    get:
+      tags:
+        - Tags
+      summary: Obtener los posts asociados a un tag
+      operationId: obtenerPostsPorTag
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: objectId
+          description: ID del tag.
+      responses:
+        '200':
+          description: Lista de posts asociados al tag.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        '500':
+          description: Error del servidor.
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: objectId
+          example: "60c72b2f9b1d8c001f8e4a9a"
+        nickName:
+          type: string
+          example: "SuperVilma"
+        nombre:
+          type: string
+          example: "Vilma"
+        apellido:
+          type: string
+          example: "Picapiedra"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        posts:
+          type: array
+          items:
+            type: string
+            format: objectId
+        comentarios:
+          type: array
+          items:
+            type: string
+            format: objectId
+
+    Post:
+      type: object
+      properties:
+        postId:
+          type: string
+          format: objectId
+        fechaPublicacion:
+          type: string
+          format: date-time
+        descripcion:
+          type: string
+        usuario:
+          type: string
+          format: objectId
+          description: "Puede estar populado como objeto User o solo ID."
+        tag:
+          type: array
+          items:
+            type: string
+            format: objectId
+            description: "Puede estar populado como array de Tags o solo IDs."
+        imagen:
+          type: array
+          items:
+            $ref: '#/components/schemas/Imagen'
+        comentarios:
+          type: array
+          items:
+            type: string
+            format: objectId
+
+    Comentario:
+      type: object
+      properties:
+        commentId:
+          type: string
+          format: objectId
+        fechaComentario:
+          type: string
+          format: date-time
+        contenido:
+          type: string
+        visibilidad:
+          type: boolean
+        post:
+          type: string
+          format: objectId
+          description: "Puede estar populado como objeto Post o solo ID."
+        usuario:
+          type: string
+          format: objectId
+          description: "Puede estar populado como objeto User o solo ID."
+
+    Tag:
+      type: object
+      properties:
+        tagId:
+          type: string
+          format: objectId
+        nombre:
+          type: string
+        posts:
+          type: array
+          items:
+            type: string
+            format: objectId
+            description: "Puede estar populado como array de Posts o solo IDs."
+
+    Imagen:
+      type: object
+      properties:
+        imagenId:
+          type: string
+          format: objectId
+        url:
+          type: string
+          format: uri
+
+    UserInput:
+      type: object
+      required:
+        - nickName
+        - nombre
+        - apellido
+      properties:
+        nickName:
+          type: string
+          minLength: 5
+          maxLength: 15
+          example: "SuperPablo"
+        nombre:
+          type: string
+          example: "Pablo"
+        apellido:
+          type: string
+          example: "Marmol"
+
+    PostInput:
+      type: object
+      required:
+        - descripcion
+        - usuario
+      properties:
+        descripcion:
+          type: string
+          minLength: 5
+          maxLength: 200
+          example: "Esta es la descripción de mi post."
+        usuario:
+          type: string
+          format: objectId
+          example: "60c72b2f9b1d8c001f8e4a9a"
+        tag:
+          type: array
+          items:
+            type: string
+            format: objectId
+          example: ["60c72b2f9b1d8c001f8e4a9b"]
+        imagen:
+          type: array
+          items:
+            type: object
+            required:
+              - url
+            properties:
+              url:
+                type: string
+                format: uri
+                example: "http://example.com/imagen.jpg"
+
+    UserPostInput:
+      type: object
+      required:
+        - descripcion
+      properties:
+        descripcion:
+          type: string
+          minLength: 5
+          maxLength: 200
+          example: "Post creado desde la ruta de usuario."
+        tag:
+          type: array
+          items:
+            type: string
+            format: objectId
+        imagen:
+          type: array
+          items:
+            type: object
+            required:
+              - url
+            properties:
+              url:
+                type: string
+                format: uri
+                example: "http://example.com/imagen.jpg"
+
+    ComentarioInput:
+      type: object
+      required:
+        - contenido
+        - post
+        - usuario
+      properties:
+        contenido:
+          type: string
+          minLength: 1
+          maxLength: 150
+          example: "¡Qué buen post!"
+        post:
+          type: string
+          format: objectId
+          example: "60c72b2f9b1d8c001f8e4a9c"
+        usuario:
+          type: string
+          format: objectId
+          example: "60c72b2f9b1d8c001f8e4a9a"
+        visibilidad:
+          type: boolean
+          default: true
+
+    TagInput:
+      type: object
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 25
+          example: "Naturaleza"
