@@ -115,7 +115,9 @@ Esto abrirá la interfaz de Swagger para explorar y probar los endpoints disponi
 
 ## 🧪 Ejecución Manual (Recomendada)
 
-Ejecutá las peticiones en orden (1 a 8):
+NOTA: Es necesario insertar las id que sean requeridas.
+
+Ejecutá las peticiones en orden (1 a 15):
 
 | # | Método | Endpoint             | Resultado Esperado                     |
 |---|--------|----------------------|----------------------------------------|
@@ -129,7 +131,7 @@ Ejecutá las peticiones en orden (1 a 8):
 | 8 | GET    | `/comments`          | 200 OK                                 |
 | 9 | PUT    | `/users/[ID usuario]`| 200 OK (U actualizado)                 |
 | 10 | GET   | `/users`             | 200 OK                                 |
-| 11 | PUT    | `/posts/[ID post]`  | 200 OK (contenido actualizado)         |
+| 11 | PUT    | `/posts/[ID post]`  | 200 OK (post actualizado)              |
 | 12 | PUT    | `/comments/[ID comentario]]`  | 200 OK                       |
 | 13 | DELETE | `/posts/[ID usuario]`| 204 No Content                        |
 | 14 | DELETE | `/tags/[ID tag]`    | 204 No Content                         |
